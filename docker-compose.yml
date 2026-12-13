@@ -1,0 +1,159 @@
+services:
+  # ---------- Infrastructure ----------
+  write-db:
+    image: postgres:16-alpine
+    container_name: catalog-write-db
+    environment:
+      POSTGRES_DB: writedb
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: catalog
+    ports:
+      - "5433:5432"
+    volumes:
+      - write-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d writedb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - catalog-net
+
+  read-db:
+    image: postgres:16-alpine
+    container_name: catalog-read-db
+    environment:
+      POSTGRES_DB: readdb
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: catalog
+    ports:
+      - "5434:5432"
+    volumes:
+      - read-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d readdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - catalog-net
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: catalog-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: catalog
+      RABBITMQ_DEFAULT_PASS: catalog
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - catalog-net
+
+  # ---------- Application services ----------
+  write-service:
+    build:
+      context: ./write-service
+    container_name: catalog-write-service
+    depends_on:
+      write-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://write-db:5432/writedb
+      SPRING_DATASOURCE_USERNAME: catalog
+      SPRING_DATASOURCE_PASSWORD: catalog
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: catalog
+      SPRING_RABBITMQ_PASSWORD: catalog
+      APP_IMAGE_STORAGE_DIR: /data/images
+    ports:
+      - "8081:8081"
+    volumes:
+      - shared-images:/data/images
+    networks:
+      - catalog-net
+
+  read-export-service:
+    build:
+      context: ./read-export-service
+    container_name: catalog-read-export-service
+    depends_on:
+      read-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://read-db:5432/readdb
+      SPRING_DATASOURCE_USERNAME: catalog
+      SPRING_DATASOURCE_PASSWORD: catalog
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: catalog
+      SPRING_RABBITMQ_PASSWORD: catalog
+    ports:
+      - "8082:8082"
+    networks:
+      - catalog-net
+
+  mcp-server:
+    build:
+      context: ./mcp-server
+    container_name: catalog-mcp-server
+    depends_on:
+      write-service:
+        condition: service_started
+    environment:
+      WRITE_SERVICE_BASE_URL: http://write-service:8081
+    ports:
+      - "8083:8083"
+    networks:
+      - catalog-net
+
+  ai-vision-agent:
+    build:
+      context: ./ai-vision-agent
+    container_name: catalog-ai-vision-agent
+    depends_on:
+      mcp-server:
+        condition: service_started
+      write-service:
+        condition: service_started
+    environment:
+      MCP_SERVER_BASE_URL: http://mcp-server:8083
+      WRITE_SERVICE_BASE_URL: http://write-service:8081
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_VISION_SCHEDULE_MS: ${AI_VISION_SCHEDULE_MS:-30000}
+    networks:
+      - catalog-net
+
+  client-app:
+    build:
+      context: ./client-app
+    container_name: catalog-client-app
+    depends_on:
+      read-export-service:
+        condition: service_started
+      write-service:
+        condition: service_started
+    ports:
+      - "8080:80"
+    networks:
+      - catalog-net
+
+volumes:
+  write-db-data:
+  read-db-data:
+  shared-images:
+
+networks:
+  catalog-net:
+    driver: bridge

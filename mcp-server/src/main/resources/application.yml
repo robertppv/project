@@ -1,0 +1,22 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: mcp-server
+  main:
+    web-application-type: servlet
+  ai:
+    mcp:
+      server:
+        name: catalog-mcp-server
+        version: 1.0.0
+        type: SYNC
+        sse-message-endpoint: /mcp/message
+
+write-service:
+  base-url: ${WRITE_SERVICE_BASE_URL:http://localhost:8081}
+
+logging:
+  level:
+    com.catalog: INFO

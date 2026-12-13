@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: ai-vision-agent
+  main:
+    web-application-type: none
+
+mcp:
+  server:
+    base-url: ${MCP_SERVER_BASE_URL:http://localhost:8083}
+    sse-endpoint: /sse
+
+write-service:
+  base-url: ${WRITE_SERVICE_BASE_URL:http://localhost:8081}
+
+ai:
+  provider: ${AI_PROVIDER:mock}          # mock | gemini | openai
+  api-key: ${AI_API_KEY:}
+  schedule-ms: ${AI_VISION_SCHEDULE_MS:30000}
+
+logging:
+  level:
+    com.catalog: INFO
+    io.modelcontextprotocol: WARN
