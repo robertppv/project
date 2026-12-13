@@ -51,7 +51,7 @@ public class CatalogTools {
                         i.id(),
                         i.fileName(),
                         i.storagePath(),
-                        "/api/internal/images/" + i.id() + "/content"))
+                        "/api/images/" + i.id() + "/content"))
                 .toList();
     }
 

@@ -2,6 +2,8 @@ package com.catalog.write.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
+import java.util.Set;
+
 public class CategoryDto {
 
     private Long id;
@@ -10,6 +12,17 @@ public class CategoryDto {
     private String name;
 
     private String description;
+
+    /** Properties assigned to the category. When null on update, the current assignment is kept. */
+    private Set<Long> propertyIds;
+
+    public Set<Long> getPropertyIds() {
+        return propertyIds;
+    }
+
+    public void setPropertyIds(Set<Long> propertyIds) {
+        this.propertyIds = propertyIds;
+    }
 
     public Long getId() {
         return id;

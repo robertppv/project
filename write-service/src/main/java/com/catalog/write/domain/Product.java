@@ -35,7 +35,18 @@ public class Product {
     @Column(name = "image_url")
     private String imageUrl;
 
+    @Column(name = "organization_id")
+    private Long organizationId;
+
     public Product() {
+    }
+
+    public Long getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(Long organizationId) {
+        this.organizationId = organizationId;
     }
 
     public Long getId() {

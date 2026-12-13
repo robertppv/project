@@ -26,6 +26,10 @@ public class EventPublisher {
         publish(toEvent(ProductEvent.UPDATED, product), CatalogMessaging.RK_PRODUCT_UPDATED);
     }
 
+    public void publishDeleted(Product product) {
+        publish(toEvent(ProductEvent.DELETED, product), CatalogMessaging.RK_PRODUCT_DELETED);
+    }
+
     private void publish(ProductEvent event, String routingKey) {
         rabbitTemplate.convertAndSend(CatalogMessaging.EXCHANGE, routingKey, event);
         log.info("Published event [{}] routingKey={} productId={}", event.eventType(), routingKey, event.productId());
@@ -40,7 +44,8 @@ public class EventPublisher {
                 p.getPrice(),
                 p.getStockQuantity(),
                 p.getCategoryId(),
-                p.getImageUrl()
+                p.getImageUrl(),
+                p.getOrganizationId()
         );
     }
 }

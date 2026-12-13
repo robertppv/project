@@ -1,5 +1,8 @@
 server:
   port: 8081
+  error:
+    # Lets the UI show the reason of business-rule errors (409/403) thrown as ResponseStatusException.
+    include-message: always
 
 spring:
   application:
@@ -28,6 +31,17 @@ spring:
 
 app:
   image-storage-dir: ${APP_IMAGE_STORAGE_DIR:./data/images}
+  jwt:
+    # HS256 key, at least 32 bytes. Shared with read-export-service. Override JWT_SECRET outside local dev.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+  # Shared key used by the MCP server / agent to call /api/internal/**
+  internal-api-key: ${INTERNAL_API_KEY:dev-internal-key}
+  main-org-name: ${MAIN_ORG_NAME:Main Organization}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    email: ${ADMIN_EMAIL:admin@catalog.local}
+    password: ${ADMIN_PASSWORD:admin123}
 
 springdoc:
   swagger-ui:

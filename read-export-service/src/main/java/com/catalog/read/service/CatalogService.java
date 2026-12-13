@@ -16,9 +16,10 @@ public class CatalogService {
         this.repository = repository;
     }
 
-    public List<CatalogProduct> search(String name, Long categoryId, BigDecimal minPrice, BigDecimal maxPrice) {
+    public List<CatalogProduct> search(String name, Long categoryId, Long organizationId,
+                                       BigDecimal minPrice, BigDecimal maxPrice) {
         boolean nameProvided = name != null && !name.isBlank();
         String namePattern = nameProvided ? "%" + name.trim().toLowerCase() + "%" : "%";
-        return repository.search(nameProvided, namePattern, categoryId, minPrice, maxPrice);
+        return repository.search(nameProvided, namePattern, categoryId, organizationId, minPrice, maxPrice);
     }
 }

@@ -19,7 +19,7 @@ public class GeminiVisionAnalyzer implements VisionAnalyzer {
     private static final Logger log = LoggerFactory.getLogger(GeminiVisionAnalyzer.class);
 
     private static final String BASE =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
     private static final String PROMPT = """
             You are a product cataloging assistant. Look at the image and respond with ONLY a compact JSON object,
@@ -46,7 +46,7 @@ public class GeminiVisionAnalyzer implements VisionAnalyzer {
                         "parts", List.of(
                                 Map.of("text", PROMPT),
                                 Map.of("inline_data", Map.of(
-                                        "mime_type", "image/jpeg",
+                                        "mime_type", VisionJson.mimeType(imageBytes),
                                         "data", base64))
                         )
                 ))

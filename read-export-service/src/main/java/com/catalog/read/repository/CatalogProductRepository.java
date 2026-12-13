@@ -19,6 +19,7 @@ public interface CatalogProductRepository extends JpaRepository<CatalogProduct, 
             SELECT p FROM CatalogProduct p
             WHERE (:nameProvided = false OR LOWER(p.name) LIKE :namePattern)
               AND (:categoryId IS NULL OR p.categoryId = :categoryId)
+              AND (:organizationId IS NULL OR p.organizationId = :organizationId)
               AND (:minPrice IS NULL OR p.price >= :minPrice)
               AND (:maxPrice IS NULL OR p.price <= :maxPrice)
             ORDER BY p.id
@@ -26,6 +27,7 @@ public interface CatalogProductRepository extends JpaRepository<CatalogProduct, 
     List<CatalogProduct> search(@Param("nameProvided") boolean nameProvided,
                                 @Param("namePattern") String namePattern,
                                 @Param("categoryId") Long categoryId,
+                                @Param("organizationId") Long organizationId,
                                 @Param("minPrice") BigDecimal minPrice,
                                 @Param("maxPrice") BigDecimal maxPrice);
 }

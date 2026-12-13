@@ -45,7 +45,7 @@ public class ExcelImportService {
     }
 
     @Transactional
-    public ImportResult importProducts(MultipartFile file) {
+    public ImportResult importProducts(MultipartFile file, Long organizationId) {
         int created = 0;
         int updated = 0;
         List<String> errors = new ArrayList<>();
@@ -70,10 +70,11 @@ public class ExcelImportService {
                         continue; // skip rows without a name
                     }
 
-                    Optional<Product> existing = productRepository.findByNameIgnoreCase(name.trim());
+                    Optional<Product> existing = productRepository.findByOrganizationIdAndNameIgnoreCase(organizationId, name.trim());
                     Product product = existing.orElseGet(Product::new);
                     boolean isNew = existing.isEmpty();
 
+                    product.setOrganizationId(organizationId);
                     product.setName(name.trim());
                     product.setDescription(getString(row, cols.description));
                     product.setPrice(getBigDecimal(row, cols.price));

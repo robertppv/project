@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 public class ProductDto {
 
@@ -26,6 +27,20 @@ public class ProductDto {
     private Long categoryId;
 
     private String imageUrl;
+
+    /**
+     * Values of the properties of the product's category, keyed by property id. A blank value clears it.
+     * When null the stored values are left untouched.
+     */
+    private Map<Long, String> propertyValues;
+
+    public Map<Long, String> getPropertyValues() {
+        return propertyValues;
+    }
+
+    public void setPropertyValues(Map<Long, String> propertyValues) {
+        this.propertyValues = propertyValues;
+    }
 
     public Long getId() {
         return id;

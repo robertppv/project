@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getPendingDrafts, approveDraft, rejectDraft, imageUrl } from "../api";
 import Alert from "./Alert";
 
-export default function DraftsTab({ categoryName, onApproved, active }) {
+export default function DraftsTab({ categoryName }) {
   const [drafts, setDrafts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -19,17 +19,14 @@ export default function DraftsTab({ categoryName, onApproved, active }) {
     }
   }
 
-  // Refresh whenever this tab becomes active.
   useEffect(() => {
-    if (active) load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
+    load();
+  }, []);
 
   async function onApprove(id) {
     try {
       await approveDraft(id);
       await load();
-      onApproved?.(); // tell the parent to refresh the catalog
     } catch (e) {
       alert("Approve failed: " + e.message);
     }
@@ -54,20 +51,16 @@ export default function DraftsTab({ categoryName, onApproved, active }) {
       </div>
 
       {error && <Alert type="danger">{error}</Alert>}
-
       {loading && <p className="text-muted">Loading…</p>}
-
       {!loading && drafts.length === 0 && (
-        <p className="text-muted">
-          No pending proposals. Upload some images to generate drafts.
-        </p>
+        <p className="text-muted">No pending proposals. Upload some images to generate drafts.</p>
       )}
 
       <div className="row g-3">
         {drafts.map((d) => {
-          const img = d.imageId ? imageUrl(`/api/internal/images/${d.imageId}/content`) : null;
+          const img = d.imageId ? imageUrl(`/api/images/${d.imageId}/content`) : null;
           return (
-            <div className="col-md-4" key={d.id}>
+            <div className="col-md-6 col-xl-4" key={d.id}>
               <div className="card h-100 bg-white">
                 <div className="card-body">
                   {img ? (
@@ -92,10 +85,7 @@ export default function DraftsTab({ categoryName, onApproved, active }) {
                     <button className="btn btn-success btn-sm" onClick={() => onApprove(d.id)}>
                       Approve
                     </button>
-                    <button
-                      className="btn btn-outline-danger btn-sm"
-                      onClick={() => onReject(d.id)}
-                    >
+                    <button className="btn btn-outline-danger btn-sm" onClick={() => onReject(d.id)}>
                       Reject
                     </button>
                   </div>

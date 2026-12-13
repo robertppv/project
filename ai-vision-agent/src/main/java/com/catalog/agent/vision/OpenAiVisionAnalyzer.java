@@ -39,7 +39,7 @@ public class OpenAiVisionAnalyzer implements VisionAnalyzer {
     @Override
     public VisionAnalysis analyze(byte[] imageBytes, String fileName) {
         String base64 = Base64.getEncoder().encodeToString(imageBytes);
-        String dataUrl = "data:image/jpeg;base64," + base64;
+        String dataUrl = "data:" + VisionJson.mimeType(imageBytes) + ";base64," + base64;
 
         Map<String, Object> body = Map.of(
                 "model", MODEL,

@@ -74,6 +74,12 @@ services:
       SPRING_RABBITMQ_USERNAME: catalog
       SPRING_RABBITMQ_PASSWORD: catalog
       APP_IMAGE_STORAGE_DIR: /data/images
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-at-least-32-bytes}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
+      MAIN_ORG_NAME: ${MAIN_ORG_NAME:-Main Organization}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@catalog.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
     ports:
       - "8081:8081"
     volumes:
@@ -98,6 +104,7 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: catalog
       SPRING_RABBITMQ_PASSWORD: catalog
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-at-least-32-bytes}
     ports:
       - "8082:8082"
     networks:
@@ -112,6 +119,7 @@ services:
         condition: service_started
     environment:
       WRITE_SERVICE_BASE_URL: http://write-service:8081
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
     ports:
       - "8083:8083"
     networks:

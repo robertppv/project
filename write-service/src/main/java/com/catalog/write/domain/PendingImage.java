@@ -37,14 +37,26 @@ public class PendingImage {
     @Column(nullable = false)
     private Instant uploadedAt;
 
+    @Column(name = "organization_id")
+    private Long organizationId;
+
     public PendingImage() {
     }
 
-    public PendingImage(String fileName, String storagePath) {
+    public PendingImage(String fileName, String storagePath, Long organizationId) {
         this.fileName = fileName;
         this.storagePath = storagePath;
+        this.organizationId = organizationId;
         this.status = Status.PENDING;
         this.uploadedAt = Instant.now();
+    }
+
+    public Long getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(Long organizationId) {
+        this.organizationId = organizationId;
     }
 
     public Long getId() {

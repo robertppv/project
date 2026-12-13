@@ -19,6 +19,11 @@ spring:
     username: ${SPRING_RABBITMQ_USERNAME:catalog}
     password: ${SPRING_RABBITMQ_PASSWORD:catalog}
 
+app:
+  jwt:
+    # Must match the write-service secret (tokens are issued there and validated here).
+    secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes}
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

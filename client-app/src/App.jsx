@@ -1,77 +1,64 @@
-import { useState } from "react";
-import { WRITE, READ } from "./api";
-import useCategories from "./useCategories";
-import CatalogTab from "./components/CatalogTab";
-import UploadTab from "./components/UploadTab";
-import DraftsTab from "./components/DraftsTab";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { useAuth } from "./AuthContext";
+import Layout from "./components/Layout";
+import CatalogPage from "./pages/CatalogPage";
+import UploadPage from "./pages/UploadPage";
+import DraftsPage from "./pages/DraftsPage";
+import OrganizationsPage from "./pages/OrganizationsPage";
+import OrganizationDetailPage from "./pages/OrganizationDetailPage";
+import AccountsPage from "./pages/AccountsPage";
+import CategoriesPage from "./pages/CategoriesPage";
+import PropertiesPage from "./pages/PropertiesPage";
+import ProductEdit from "./pages/ProductEdit";
+import Login from "./pages/Login";
 
-const TABS = {
-  CATALOG: "catalog",
-  UPLOAD: "upload",
-  DRAFTS: "drafts",
-};
+/**
+ * Pages behind the login. `level` narrows who may enter:
+ *   "platform" - the administrator of the main organization only (settings pages)
+ */
+function RequireAuth({ level }) {
+  const { user, isPlatformAdmin } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  if (level === "platform" && !isPlatformAdmin) return <Navigate to="/" replace />;
+  return <Outlet />;
+}
+
+/** The login page bounces to the catalog when already logged in. */
+function GuestOnly() {
+  const { user } = useAuth();
+  return user ? <Navigate to="/" replace /> : <Outlet />;
+}
 
 export default function App() {
-  const [tab, setTab] = useState(TABS.CATALOG);
-  const [catalogRefresh, setCatalogRefresh] = useState(0);
-  const { categoryName } = useCategories();
-
-  function bumpCatalog() {
-    setCatalogRefresh((n) => n + 1);
-  }
-
   return (
-    <div className="container pt-3">
-      <h1 className="mb-3">🛍️ Product Catalog</h1>
+    <Routes>
+      <Route element={<GuestOnly />}>
+        <Route path="/login" element={<Login />} />
+      </Route>
 
-      <ul className="nav nav-tabs mb-3">
-        <li className="nav-item">
-          <button
-            className={`nav-link ${tab === TABS.CATALOG ? "active" : ""}`}
-            onClick={() => setTab(TABS.CATALOG)}
-          >
-            Catalog
-          </button>
-        </li>
-        <li className="nav-item">
-          <button
-            className={`nav-link ${tab === TABS.UPLOAD ? "active" : ""}`}
-            onClick={() => setTab(TABS.UPLOAD)}
-          >
-            Upload Images (AI)
-          </button>
-        </li>
-        <li className="nav-item">
-          <button
-            className={`nav-link ${tab === TABS.DRAFTS ? "active" : ""}`}
-            onClick={() => setTab(TABS.DRAFTS)}
-          >
-            AI Proposals (Drafts)
-          </button>
-        </li>
-      </ul>
+      {/* Every member works with their own organization's catalog. */}
+      <Route element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<CatalogPage />} />
+          <Route path="/upload" element={<UploadPage />} />
+          <Route path="/drafts" element={<DraftsPage />} />
+          <Route path="/:id" element={<ProductEdit />} />
+        </Route>
+      </Route>
 
-      {/* Catalog stays mounted so its filter state survives tab switches; others mount on demand. */}
-      <div style={{ display: tab === TABS.CATALOG ? "block" : "none" }}>
-        <CatalogTab categoryName={categoryName} refreshKey={catalogRefresh} />
-      </div>
+      {/* Settings: same layout, but the sidebar only shows the configuration tabs. Platform admin only. */}
+      <Route element={<RequireAuth level="platform" />}>
+        <Route element={<Layout />}>
+          <Route path="/settings" element={<Navigate to="/settings/organizations" replace />} />
+          <Route path="/settings/organizations" element={<OrganizationsPage />} />
+          <Route path="/settings/organizations/:orgId" element={<OrganizationDetailPage />} />
+          <Route path="/settings/accounts" element={<AccountsPage />} />
+          <Route path="/settings/categories" element={<CategoriesPage />} />
+          <Route path="/settings/properties" element={<PropertiesPage />} />
+        </Route>
+      </Route>
 
-      {tab === TABS.UPLOAD && <UploadTab />}
-
-      {tab === TABS.DRAFTS && (
-        <DraftsTab categoryName={categoryName} onApproved={bumpCatalog} active={true} />
-      )}
-
-      <footer className="text-muted my-4" style={{ fontSize: ".85rem" }}>
-        Write API:{" "}
-        <a href={`${WRITE}/swagger-ui.html`} target="_blank" rel="noreferrer">
-          Swagger
-        </a>{" "}
-        · Read API:{" "}
-        <a href={`${READ}/swagger-ui.html`} target="_blank" rel="noreferrer">
-          Swagger
-        </a>
-      </footer>
-    </div>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

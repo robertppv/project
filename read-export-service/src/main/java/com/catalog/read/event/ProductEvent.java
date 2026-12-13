@@ -14,6 +14,7 @@ public record ProductEvent(
         BigDecimal price,
         Integer stockQuantity,
         Long categoryId,
-        String imageUrl
+        String imageUrl,
+        Long organizationId
 ) {
 }

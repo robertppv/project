@@ -19,8 +19,12 @@ public class WriteServiceClient {
 
     private final RestClient restClient;
 
-    public WriteServiceClient(@Value("${write-service.base-url}") String baseUrl) {
-        this.restClient = RestClient.builder().baseUrl(baseUrl).build();
+    public WriteServiceClient(@Value("${write-service.base-url}") String baseUrl,
+                              @Value("${write-service.internal-key}") String internalKey) {
+        this.restClient = RestClient.builder()
+                .baseUrl(baseUrl)
+                .defaultHeader("X-Internal-Key", internalKey)
+                .build();
     }
 
     public List<PendingImageDto> getPendingImages() {

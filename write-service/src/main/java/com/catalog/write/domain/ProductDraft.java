@@ -48,7 +48,18 @@ public class ProductDraft {
     @Column(nullable = false)
     private Instant createdAt;
 
+    @Column(name = "organization_id")
+    private Long organizationId;
+
     public ProductDraft() {
+    }
+
+    public Long getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(Long organizationId) {
+        this.organizationId = organizationId;
     }
 
     public Long getId() {

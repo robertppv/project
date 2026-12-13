@@ -26,6 +26,11 @@ public class ProductEventListener {
             log.warn("Ignoring malformed product event: {}", event);
             return;
         }
+        if ("DELETED".equals(event.eventType())) {
+            repository.deleteById(event.productId());
+            log.info("Applied [DELETED] event to read model for productId={}", event.productId());
+            return;
+        }
         CatalogProduct product = repository.findById(event.productId()).orElseGet(CatalogProduct::new);
         product.setId(event.productId());
         product.setName(event.name());
@@ -34,6 +39,7 @@ public class ProductEventListener {
         product.setStockQuantity(event.stockQuantity());
         product.setCategoryId(event.categoryId());
         product.setImageUrl(event.imageUrl());
+        product.setOrganizationId(event.organizationId());
         repository.save(product);
         log.info("Applied [{}] event to read model for productId={}", event.eventType(), event.productId());
     }

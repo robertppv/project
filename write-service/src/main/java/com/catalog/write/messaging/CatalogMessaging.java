@@ -17,4 +17,7 @@ public final class CatalogMessaging {
 
     /** Routing key for product updated events. */
     public static final String RK_PRODUCT_UPDATED = "product.updated";
+
+    /** Routing key for product deleted events. */
+    public static final String RK_PRODUCT_DELETED = "product.deleted";
 }
